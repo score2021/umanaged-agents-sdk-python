@@ -14,7 +14,7 @@
 """  # noqa: E501
 
 
-__version__ = "0.1.0a9"
+__version__ = "1.0.0a1"
 
 # Define package exports
 __all__ = [
@@ -485,13 +485,4 @@ from umanaged_agents.models.text_content import TextContent as TextContent
 from umanaged_agents.models.update_skill_request import UpdateSkillRequest as UpdateSkillRequest
 
 
-# The supported client adds MVPP protocol behavior to the generated transport.
-from ._client import (
-    Client, APIStatusError, BinaryResponse, BufferOverflow, CloseResult,
-    CursorLoop, MVPPError, PROTOCOL, TransportError, Turn, TurnResult,
-)
-
-__all__ += [
-    "Client", "APIStatusError", "BinaryResponse", "BufferOverflow", "CloseResult",
-    "CursorLoop", "MVPPError", "PROTOCOL", "TransportError", "Turn", "TurnResult",
-]
+from umanaged_agents.client import Client

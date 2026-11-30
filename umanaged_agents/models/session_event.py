@@ -39,7 +39,7 @@ from umanaged_agents.models.event_user_interrupt import EventUserInterrupt
 from umanaged_agents.models.event_user_message import EventUserMessage
 from umanaged_agents.models.event_user_tool_confirmation import EventUserToolConfirmation
 from umanaged_agents.models.event_user_unarchive import EventUserUnarchive
-from pydantic import StrictStr, Field
+from pydantic import StrictStr, Field, model_validator
 from typing import Union, List, Set, Optional, Dict
 from typing_extensions import Literal, Self
 
@@ -114,6 +114,15 @@ class SessionEvent(BaseModel):
             super().__init__(actual_instance=args[0])
         else:
             super().__init__(**kwargs)
+
+    @model_validator(mode='before')
+    @classmethod
+    def parse_wire_dict(cls, value):
+        # validate_call accepts model dictionaries; map their wire discriminator to a real variant.
+        # Without this hook Pydantic ignores wire keys and silently emits actual_instance=None.
+        if isinstance(value, dict) and 'actual_instance' not in value:
+            return {'actual_instance': cls.from_dict(value).actual_instance}
+        return value
 
     @field_validator('actual_instance')
     def actual_instance_must_validate_oneof(cls, v):

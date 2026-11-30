@@ -37,6 +37,7 @@ from umanaged_agents.models.response_turn import ResponseTurn
 from umanaged_agents.api_client import ApiClient, RequestSerialized
 from umanaged_agents.api_response import ApiResponse
 from umanaged_agents.rest import RESTResponseType
+from umanaged_agents.eventstream import EventStream
 
 
 class SessionsApi:
@@ -47,9 +48,29 @@ class SessionsApi:
     """
 
     def __init__(self, api_client=None) -> None:
+        # api_client remains publicly assignable. Retain the client acquired at
+        # construction so reassignment cannot transfer or discard ownership.
         if api_client is None:
-            api_client = ApiClient.get_default()
+            api_client, owns_api_client = ApiClient._get_default_or_new()
+        else:
+            owns_api_client = False
         self.api_client = api_client
+        self._owned_api_client: Optional[ApiClient] = (
+            api_client if owns_api_client else None
+        )
+
+
+    def close(self) -> None:
+        owned_api_client = self._owned_api_client
+        self._owned_api_client = None
+        if owned_api_client is not None:
+            owned_api_client.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        self.close()
 
 
     @validate_call
@@ -4426,7 +4447,7 @@ class SessionsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> str:
+    ) -> EventStream:
         """流式获取会话事件
 
         GET /v1/sessions/:id/events/stream：用 SSE 订阅建连之后的事件。
@@ -4479,6 +4500,8 @@ class SessionsApi:
             *_param,
             _request_timeout=_request_timeout
         )
+        if response_data.status == 200:
+            return EventStream(response_data, self.api_client)
         response_data.read()
         return self.api_client.response_deserialize(
             response_data=response_data,
@@ -4503,7 +4526,7 @@ class SessionsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[str]:
+    ) -> ApiResponse[EventStream]:
         """流式获取会话事件
 
         GET /v1/sessions/:id/events/stream：用 SSE 订阅建连之后的事件。
@@ -4556,6 +4579,8 @@ class SessionsApi:
             *_param,
             _request_timeout=_request_timeout
         )
+        if response_data.status == 200:
+            return ApiResponse(status_code=200, headers=response_data.headers, raw_data=b"", data=EventStream(response_data, self.api_client))
         response_data.read()
         return self.api_client.response_deserialize(
             response_data=response_data,
