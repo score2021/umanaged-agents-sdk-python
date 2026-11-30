@@ -1,43 +1,43 @@
-# UManaged Agents Python SDK
+# Managed Agents Python SDK
 
-Python 3.11+ SDK for Managed Agents. Distribution: `umanaged-agents-py`; import: `umanaged_agents`.
-
-```bash
-pip install umanaged-agents-py
-# Install this source checkout:
-pip install .
-```
+Generated preview **1.0.0a1**, requires Python 3.11+. This is a breaking redesign.
+This version has not been published to PyPI; install this checkout with `python -m pip install .`.
+Package: `umanaged-agents-py`; import: `umanaged_agents`.
 
 ```python
-import os
 from umanaged_agents import Client
 
-client = Client(
-    base_url=os.environ["MANAGED_AGENTS_API_URL"],
-    api_key=os.environ["MANAGED_AGENTS_API_KEY"],
-)
-models = client.models.list()
+with Client() as client:  # MANAGED_AGENTS_API_URL / MANAGED_AGENTS_API_KEY
+    models = client.models.list_models()
+    print(models)
 ```
 
-Use the API root URL without `/v1` or `/console`. The SDK includes typed API models, pagination, SSE events, file uploads and Turn helpers. No API key is included. Supply credentials through the environment or constructor; never commit credentials.
+Every operation has generated, typed resources and request/response models under
+`umanaged_agents.api` / `umanaged_agents.models`. API methods use OpenAPI operation IDs in snake_case,
+for example `client.sessions.create_session(request_session_create=...)`.
 
-## Development
-
-The package source was generated with OpenAPI Generator 7.27.0 and includes hand-written convenience helpers. Source version: 0.1.0a9. Existing PyPI versions remain unchanged until a separate release.
-
-```bash
-python -m venv .venv
-.venv/bin/python -m pip install build==1.3.0 twine==6.2.0
-.venv/bin/python -m build
-.venv/bin/python -m twine check dist/*
+```python
+with Client() as client:
+    turn = client.start_turn("session-id", "Hello", idempotency_key="unique-request-id")
+    result = turn.wait(timeout=60)
+    print(result.status, result.answer, result.pending_actions)
+    # Explicit approval or function results only; the SDK does not execute/approve them.
+    # turn.confirm("tool-use-id", "allow")
+    # turn.submit_function_result("custom-tool-use-id", "result")
 ```
 
-Install the built wheel in a clean virtual environment and run `python -I -m unittest discover -s /absolute/path/to/tests -p 'test_*.py' -v` outside this checkout. Tests use local fixtures and do not require a paid service key.
+`client.sessions.stream_events(id)` returns an incremental typed SSE iterator. Use `with` to close it;
+`event.actual_instance` is the discriminated model. `client.follow(id, reconnects=2)` explicitly combines
+stream-first subscription with cursor-paged history; it deduplicates overlap and delivers processed_at updates.
+Exiting a generator early requires its `.close()` (or `contextlib.closing`). Client.close closes active streams.
+Malformed events fail immediately; only transport loss/EOF is eligible for bounded reconnection.
+Neither closing a stream nor a local wait timeout interrupts the remote Turn.
 
-## Publishing
+`client.pages("listEvents", id="session-id", order="asc")` follows contract pagination with loop detection.
+`client.upload_file(path)` sends SHA-256 checked parts; `client.download_file(id, binary_destination)` streams
+bytes to a file-like destination. No HTTP request is automatically replayed. Pass an idempotency key when
+retrying a supported write yourself. HTTP errors use `umanaged_agents.exceptions.ApiException`.
 
-See [PUBLISHING.md](PUBLISHING.md). Publishing is manual and is disabled by default in the workflow.
-
-## License status
-
-The upstream package declares Proprietary. This repository does not grant an open-source license; an authorized license decision is required before describing it as open-source.
+Only MANAGED_AGENTS_* variables are read. Set MANAGED_AGENTS_CA_FILE for a private CA; TLS verification
+stays enabled. Authentication is never forwarded through redirects. No token-level deltas or async client
+are advertised. See [AGENTS.md](AGENTS.md) and SOURCE-MANIFEST.json for the controlled generation policy.
