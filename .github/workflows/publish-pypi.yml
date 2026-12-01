@@ -7,7 +7,7 @@ on:
         description: Exact version in pyproject.toml
         required: true
         type: string
-        default: "1.0.0a1"
+        default: "1.0.0a2"
       publish:
         description: Upload to public PyPI after validation
         required: true

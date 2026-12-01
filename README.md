@@ -1,6 +1,6 @@
 # Managed Agents Python SDK
 
-Generated preview **1.0.0a1**, requires Python 3.11+. This is a breaking redesign.
+Generated preview **1.0.0a2**, requires Python 3.11+. This is a breaking redesign.
 This version has not been published to PyPI; install this checkout with `python -m pip install .`.
 Package: `umanaged-agents-py`; import: `umanaged_agents`.
 

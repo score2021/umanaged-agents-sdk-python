@@ -51,6 +51,13 @@ def server(handle):
     finally: http.shutdown(); http.server_close(); worker.join()
 
 class Decode(unittest.TestCase):
+    def test_boolean_const_response_uses_python_boolean(self):
+        from umanaged_agents.models.response_vault_deleted import ResponseVaultDeleted
+        value = {'id':'vlt_test', 'type':'vault_deleted', 'deleted': True}
+        self.assertTrue(ResponseVaultDeleted.from_dict(value).deleted)
+        with self.assertRaises(ValueError):
+            ResponseVaultDeleted.from_dict(dict(value, deleted=False))
+
     def test_typed_request_dict_is_not_silently_serialized_as_null(self):
         value={'type':'user.message','content':[{'type':'text','text':'hello'}]}
         self.assertEqual(EventInput.model_validate(value).to_dict(),value)

@@ -42,8 +42,8 @@ class ResponseVaultDeleted(BaseModel):
     @field_validator('deleted')
     def deleted_validate_enum(cls, value):
         """Validates the enum"""
-        if value not in set(['true']):
-            raise ValueError("must be one of enum values ('true')")
+        if value not in set([True]):
+            raise ValueError("must be one of enum values (True)")
         return value
 
     model_config = ConfigDict(
