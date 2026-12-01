@@ -1,7 +1,7 @@
 {
   "files": {
     ".github/workflows/ci.yml": "859f90e4ac90ecc19396c27e626b599dfc2cc32faed103baa8c9c36440646699",
-    ".github/workflows/publish-pypi.yml": "0f682227e2268de21a9be3f89caef982548a9cd2d2d415d0ea02ea7d5a5e3a5a",
+    ".github/workflows/publish-pypi.yml": "108a488336bdce5aa4c28ab6bf30b832a7bdea4273c6e447320b34879dc24f56",
     ".openapi-generator-ignore": "a6ed8f4e275eee926d27e0c52f30f2d1c4d8409465ac1fbc4511f7cc62de51db",
     ".openapi-generator/FILES": "185d8484de3757bd43c5310df02e85ca83fa15f084938f8201947566638bb099",
     ".openapi-generator/VERSION": "6bca493e22782f521103925c1cbc3e337931bef7dfd0ac74ae1b036e896344ee",
@@ -503,7 +503,7 @@
     "sdk/codegen/v2/templates/python/sdk_client.mustache": "951e5dba6756df9e39995bbc4bf0270dae44ca780727c2e529fc832f0e0880bc",
     "sdk/codegen/v2/templates/python/sdk_lifecycle.mustache": "1362740fb9ddcf0b1cda49bd7162568cb16c05b97e4a1f14e1f56e674f290f26",
     "sdk/codegen/v2/templates/python/sdk_operations.mustache": "e93ac7f79bca2b7b5ddc5d7bcd5b10714ede58bf0ec80b772606828fe8690753",
-    "sdk/codegen/v2/templates/python/sdk_publish.mustache": "0eea3c3f38103b84ef7d18a7db78475c7b7c613219a4c94687ec1db8962d38f4",
+    "sdk/codegen/v2/templates/python/sdk_publish.mustache": "fb5f69eb35b7adf7962df1398d844ed29a4c61e9f109972e476702bcd6eafa98",
     "sdk/codegen/v2/templates/python/sdk_pyproject.mustache": "ed95e45a7a023e8594f6804388389f150a56142c2349af67eee34779a5a47df4",
     "sdk/codegen/v2/templates/python/test_protocol.mustache": "d8a25ae92d71d1c242ed6c178cd5c152cbc1ba3b88270c8635569f957fbec92c",
     "sdk/codegen/v2/templates/python/test_stream.mustache": "5671c8fe55b0abe475fda744029e41a046b1ca5a23ebc9c1946d5b9f5d13b0d3",
@@ -511,6 +511,6 @@
     "sdk/python/pyproject.toml": "29afcbe7deb8b2d488340e28d5784013f8c4ef32efce8a745209b903619d15fd"
   },
   "language": "python",
-  "sourceCommit": "7c168e6b2b118c24fd6cfa5ebe5207af07daed6e",
+  "sourceCommit": "9d146a5ff235b514fbad93a0c897fa51a896ec08",
   "sourceRepository": "modelverse2/amanager"
 }
